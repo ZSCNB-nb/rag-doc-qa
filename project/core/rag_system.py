@@ -1,5 +1,5 @@
 import uuid
-from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
 import config
 from db.vector_db_manager import VectorDbManager
 from db.parent_store_manager import ParentStoreManager
@@ -23,11 +23,11 @@ class RAGSystem:
     def initialize(self):
         self.vector_db.create_collection(self.collection_name)
         collection = self.vector_db.get_collection(self.collection_name)
-
-        llm = ChatOllama(
-            model=config.LLM_MODEL,
+        llm = ChatOpenAI(
+            model="deepseek-chat",
             temperature=config.LLM_TEMPERATURE,
-            seed=config.LLM_SEED,
+            api_key=config.DEEPSEEK_API_KEY,
+            base_url="https://api.deepseek.com",
         )
         tools = ToolFactory(collection).create_tools()
         self.agent_graph = create_agent_graph(llm, tools)
